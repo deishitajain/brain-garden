@@ -2,14 +2,14 @@ HOLES.push({
   id: 'breakin',
   idea: 'cyberrisk',
   area: 'systems',
-  short: ['Could you', 'break in?'],
+  short: 'Could you break in?',
   title: 'Could you break into this account?',
   about: 'You’re the hacker. Riya is made up, and so is everything here.',
   levels: [
     {
       title: 'Get into Riya’s account',
-      setup: 'You’re the hacker now. Riya is an invented student, and this is her invented college login. Two of her old passwords leaked from other sites. The portal makes everyone change their password each January. Get in.',
-      found: 'You didn’t break any code. You guessed what a person would do when told to change something every year. That’s why the official US advice now tells websites to stop forcing regular changes: it makes passwords easier to guess. And leaks add up, because one old password shows how you think.',
+      setup: 'You’re the hacker. Riya is a made-up student, and this is her made-up college login. Two of her old passwords leaked from other sites. The college makes everyone change theirs each January. Get in.',
+      found: '<b>You didn’t crack any code. You guessed a habit.</b> When people are forced to change a password every year, they change the smallest thing they can. So the official US advice now tells websites to stop forcing it. And old leaks matter, because one old password shows how you think.',
       ask: 'Why does forcing people to change passwords every year backfire?',
       keep: 'They change the smallest thing they can, such as the year. Anyone who has seen an old password can guess the next one.',
       sources: ['https://pages.nist.gov/800-63-4/sp800-63b/authenticators'],
@@ -34,8 +34,8 @@ HOLES.push({
     },
     {
       title: 'Now it wants a code',
-      setup: 'The password works, but the portal has sent a six-digit code to Riya’s phone. You can’t guess it, because three wrong tries lock you out. You do have her number. Put together a message.',
-      found: 'The second lock did its job perfectly. Then a person carried the key out to you. A code that can be read can be read out, and no lock can tell who asked for it. A passkey is different: there’s no code to pass on, and it won’t work on a fake site. If anyone ever asks you for a code that just arrived, that request is the attack.',
+      setup: 'The password works, but now a six-digit code has gone to Riya’s phone. You can’t guess it: three wrong tries and you’re locked out. But you do have her number. Write her a message.',
+      found: '<b>The lock worked. Riya opened it for you.</b> If you can read a code, someone can talk you into reading it out. A passkey is different: there’s no code to give away, and it won’t work on a fake site. If anyone asks you for a code that just arrived, that’s the attack.',
       ask: 'How do attackers get past a code sent to your phone?',
       keep: 'They ask you for it, with a harmless story. Anything you can read out can be talked out of you, and a passkey can’t.',
       sources: ['https://fidoalliance.org/passkeys/', 'https://pages.nist.gov/800-63-4/sp800-63b/authenticators'],
@@ -70,8 +70,8 @@ HOLES.push({
     },
     {
       title: 'Two locks, one key',
-      setup: 'Switch sides. Protect Riya with any two of these locks, so that a thief needs to open both. Then see what happens when one thing goes wrong. Can you find a pair that survives all three?',
-      found: 'Two locks only help if they fail separately. A password can be reset from your email, and your email is open on your phone, so whoever has the phone has all three keys at once. That isn’t three layers. It’s one layer in three coats. The question to ask of any system is what its safeguards share.',
+      setup: 'Now switch sides. Protect Riya with any two of these locks, so a thief has to open both. Then see what happens when one thing goes wrong. Can you find a pair that survives all three?',
+      found: '<b>Two locks don’t help if one key opens both.</b> You can reset a password from your email. Your email is open on your phone. So whoever has your phone has everything. It looks like three layers, but it’s one layer in three coats. Always ask what your locks have in common.',
       ask: 'When are two layers of security no better than one?',
       keep: 'When the same thing opens both. A password reset and an email code both depend on your inbox, so losing it loses both.',
       play(box, done) {
@@ -99,8 +99,8 @@ HOLES.push({
     },
     {
       title: 'Bring it all down with one plug',
-      setup: 'Here’s a shop that was built to survive. There are two of everything important. You may unplug one thing at a time. Find the single plug that takes it all down.',
-      found: 'The address book is the thing that tells every machine where the others are. Nobody made a spare because nobody thought of it as part of the shop. In October 2021 Facebook’s own went missing from the internet. Every site it owned vanished, and so did the internal tools its engineers would have used to fix it, so they had to go to the buildings in person. Good systems people hunt for the plug nobody listed.',
+      setup: 'This online shop was built to survive. It has two of everything important. Unplug one thing at a time, and find the one plug that takes it all down.',
+      found: '<b>It’s the thing nobody thought to list.</b> The address book tells every machine where the others are, and it had no spare. In October 2021, Facebook’s own went missing from the internet. All its sites vanished, and so did the tools its engineers needed to fix it. They had to go to the buildings in person.',
       ask: 'What is a single point of failure, and why is it hard to spot?',
       keep: 'One part that everything quietly depends on. It hides because nobody lists it, so it never gets a spare.',
       sources: ['https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/'],

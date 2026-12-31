@@ -2,14 +2,14 @@ HOLES.push({
   id: 'stop',
   idea: 'optionality',
   area: 'maths',
-  short: ['When do you', 'stop looking?'],
+  short: 'When do you stop looking?',
   title: 'When do you stop looking?',
   about: 'Twenty flats, one chance at each. Then find the number that solves it.',
   levels: [
     {
       title: 'Find the best flat',
-      setup: 'You’ll see 20 flats, one at a time, in random order. After each one, take it or walk away for good. You don’t know how good they can get. Try to end up with the very best of the 20.',
-      found: 'Stop too early and you’ve barely seen what’s out there. Stop too late and the best has already gone. It feels like luck, or gut feeling. But there’s an exact point where looking should turn into choosing, and it’s the same for flats, parking spots and job offers. It’s on the next level.',
+      setup: 'You’ll see 20 flats, one at a time, in random order. For each one, take it or walk away for good. You don’t know how good they get. Try to end up with the very best one.',
+      found: '<b>Too early and you’ve seen nothing. Too late and it’s gone.</b> It feels like luck. But there’s an exact point where you should stop looking and start choosing. It’s the same for flats, parking spots and job offers. It’s on the next level.',
       ask: 'What makes it so hard to know when to stop looking?',
       keep: 'Looking longer teaches you what good is, but it also lets good ones go. The two pull against each other.',
       play(box, done) {
@@ -47,8 +47,8 @@ HOLES.push({
     },
     {
       title: 'The number that solves it',
-      setup: 'Here’s a strategy: look at the first few flats and refuse them all, however good. After that, take the first one that beats everything you’ve seen. How many should you only look at?',
-      found: 'Seven out of 20. For any long list it’s about 37%, and your chance of getting the very best is about 37% too. Both are one divided by e, a number that usually turns up in growth and interest. Picking blindly would work 5% of the time. There’s a catch, though: this rule only cares about the very best. If you’d be happy with a good one, stop sooner.',
+      setup: 'Here’s a plan. Look at the first few flats and say no to all of them. Then take the first one that beats everything so far. How many should you only look at?',
+      found: '<b>Look at 37%, then jump.</b> Here that’s 7 out of 20. Your chance of getting the very best is about 37% too. Picking blindly would work 5% of the time. The catch: this plan only cares about the very best. If a good one would make you happy, stop sooner.',
       ask: 'What’s the 37% rule?',
       keep: 'Look at the first 37% without choosing, then take the first one that beats them all. You get the very best about 37% of the time.',
       sources: ['https://en.wikipedia.org/wiki/Secretary_problem'],
@@ -62,7 +62,7 @@ HOLES.push({
           tried.add(n);
           box.querySelector('output').textContent = n;
           box.querySelector('.result').innerHTML = `${figure(`${Math.round(bestChance(n) * 100)}%`, 'chance of ending up with the very best')}
-            ${plot({ x: [0, 19], y: [0, 0.42], lines: [{ points: Array.from({ length: far + 1 }, (_, i) => [i, bestChance(i)]), colour: '#e9dcc6' }], dot: [n, bestChance(n)], across: 'flats you only look at, 0 to 19', up: 'Chance of getting the best' })}`;
+            ${plot({ x: [0, 19], y: [0, 0.42], lines: [{ points: Array.from({ length: far + 1 }, (_, i) => [i, bestChance(i)]), colour: '#dfe6f5' }], dot: [n, bestChance(n)], across: 'flats you only look at, 0 to 19', up: 'Chance of getting the best' })}`;
           if (far >= 10 && (n === 7 || tried.size > 12)) done('The top of the curve is at 7.');
         };
         draw();

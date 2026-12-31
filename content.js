@@ -1,6 +1,6 @@
 // Short notes on single ideas, and the games page.
-// Everything you play with is in digs/. `dig` says which plant a note belongs to.
-// Never change an id. People's saved gardens refer to it.
+// Everything you play with is in digs/. `dig` says which question a note belongs to.
+// Never change an id. People's saved progress refers to it.
 
 const IDEAS = [
   {

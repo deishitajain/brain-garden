@@ -2,14 +2,14 @@ HOLES.push({
   id: 'shower',
   idea: 'feedback',
   area: 'systems',
-  short: ['Is the shower', 'ever right?'],
+  short: 'Is the shower ever right?',
   title: 'Why is the shower never right?',
   about: 'Hold 38 degrees for five seconds. That’s all.',
   levels: [
     {
       title: 'Hold it at 38 degrees',
-      setup: 'Turn the tap until the water is right, then keep it inside the pale band for five seconds. The hot water has a long pipe to travel down.',
-      found: 'You were steering by old news. The water you felt was the answer to a tap you’d turned three seconds earlier, so you kept correcting something you had already fixed. The way out is to make a small change, then wait longer than the pipe. The same thing happens to a company that keeps hiring before the last people have started, and to anyone who judges a new habit after two days.',
+      setup: 'Turn the tap until the water is right, then keep it in the pale band for five seconds. The hot water has a long pipe to travel down.',
+      found: '<b>You were reacting to old news.</b> The water you felt came from where the tap was three seconds ago. So you kept fixing something you’d already fixed. Make a small change, then wait longer than the pipe. It’s the same when you judge a new habit after two days.',
       ask: 'Why do we overshoot when a system answers late?',
       keep: 'We keep correcting because nothing seems to happen, then all the corrections arrive at once. Change a little, then wait longer than the delay.',
       sources: ['https://plus.maths.org/content/shower-equation'],

@@ -2,14 +2,14 @@ HOLES.push({
   id: 'cooperate',
   idea: 'nash',
   area: 'strategy',
-  short: ['Would you share', 'or take?'],
+  short: 'Share or take?',
   title: 'Why would anyone cooperate?',
   about: 'Play a stranger, find the rule that wins, then meet the one that beats you every time.',
   levels: [
     {
       title: 'Share or take?',
-      setup: 'You and a stranger each choose in secret. Both share, and you get 3 points each. Both take, and you get 1 each. If only one of you takes, the taker gets 5 and the other gets nothing. You will never meet again.',
-      found: 'Whatever the stranger does, taking pays you more: 5 beats 3, and 1 beats 0. The stranger can see the same thing. So two sensible people walk away with 1 each while 3 each was on the table. Both taking is the Nash equilibrium of this game, and it is a bad place to be stuck.',
+      setup: 'You and a stranger choose in secret. Both share: 3 points each. Both take: 1 each. If only one takes, they get 5 and the other gets nothing. You’ll never meet again. What do you do?',
+      found: '<b>Taking always pays you more.</b> 5 beats 3, and 1 beats 0. But the stranger knows that too. So two smart people both take and leave with 1 each, when they could have had 3. Game theory calls this a Nash equilibrium: nobody can do better by changing alone, so you’re both stuck.',
       ask: 'In a one-off game of share or take, why do two sensible people end up with the worse result?',
       keep: 'Taking pays each of them more whatever the other does, so both take, and both get less than if they had shared.',
       play(box, done) {
@@ -26,8 +26,8 @@ HOLES.push({
     },
     {
       title: 'Now you keep meeting',
-      setup: 'Same game, same points, but eight rounds with the same person. They follow one simple rule. Play, watch what they do, then say what the rule is.',
-      found: 'Their rule was to share first, then copy whatever you did last. It is called tit for tat. Take from it and you pay for it next round. Share again and it forgives you at once. Knowing you will meet again gives taking a price.',
+      setup: 'Same game, but now it’s eight rounds with the same person. They’re following one simple rule. Play, watch what they do, and work out the rule.',
+      found: '<b>They shared first, then copied you.</b> It’s called tit for tat. Take from them and you pay for it next round. Share again and they forgive you straight away. When you know you’ll meet again, taking has a price.',
       ask: 'What is the tit for tat rule, and why does it make sharing worthwhile?',
       keep: 'Share first, then copy the other player’s last move. Taking gets punished next round, so it stops being free.',
       play(box, done) {
@@ -57,8 +57,8 @@ HOLES.push({
     },
     {
       title: 'Who wins a tournament?',
-      setup: 'Around 1980 Robert Axelrod asked experts to send in programs for this game, and made every program play every other. Choose who is in the room and run it. Try to find a room where the taker wins.',
-      found: 'Tit for tat won Axelrod’s tournament, sent in by Anatol Rapoport, and then won a bigger one. It never scores more than the player across from it. It wins by getting on well with everyone who is willing. But there is no best rule by itself: fill the room with pushovers and the taker comes first.',
+      setup: 'Around 1980, Robert Axelrod asked experts to send in programs to play this game, and made them all play each other. Pick who’s in the room and run it. Can you make the taker win?',
+      found: '<b>The winner never beat anyone.</b> Tit for tat won Axelrod’s tournament, then won a bigger one. It never scores more than the player it’s facing. It wins because it gets on well with everyone willing to share. But no rule is best everywhere. Fill the room with pushovers and the taker wins.',
       ask: 'How did tit for tat win tournaments without ever outscoring an opponent?',
       keep: 'It earned well with everyone willing to share. Which rule is best depends on who else is in the room.',
       sources: ['https://axelrod.readthedocs.io/en/latest/discussion/overview_of_past_tournaments.html'],
@@ -71,15 +71,15 @@ HOLES.push({
           const out = box.querySelector('.result');
           if (inRoom.length < 2) return void (out.innerHTML = '<p>It takes at least two.</p>');
           const table = tournament(inRoom, freshRandom());
-          out.innerHTML = `<p>Average points a round</p>${bars(table.map((r, i) => ({ name: PLAYERS[r.id].name, value: r.score, text: r.score.toFixed(2), colour: i ? '#8f7a64' : YOU })), 5)}`;
+          out.innerHTML = `<p>Average points a round</p>${bars(table.map((r, i) => ({ name: PLAYERS[r.id].name, value: r.score, text: r.score.toFixed(2), colour: i ? '#7487b8' : YOU })), 5)}`;
           done(`In your room, ${PLAYERS[table[0].id].name.toLowerCase()} came first.`);
         });
       },
     },
     {
       title: 'What if someone slips?',
-      setup: 'Real people mishear, forget and press the wrong button. Give each move a small chance of coming out wrong, and watch two pairs of players who only ever meant to share.',
-      found: 'Two tit for tat players turn one slip into a feud, each paying back the last payback. Over a long game, even the rarest slips drag them down to 2.25 points, the same as flipping coins. The forgiving pair lets one in three offences go. That is enough to end feuds, and still not enough to be worth exploiting.',
+      setup: 'In real life people mishear, forget and press the wrong button. Turn up the slips, and watch two pairs of players who only ever wanted to share.',
+      found: '<b>One slip can start a feud.</b> Two tit for tat players keep paying each other back, over and over. In a long game, even rare slips drag them down to 2.25 points, the same as flipping coins. The forgiving pair lets one in three go. That ends the feud, and it’s still not soft enough to be used.',
       ask: 'Why does tit for tat go wrong when players sometimes slip, and what fixes it?',
       keep: 'One mistake echoes back and forth as revenge. Forgiving about one offence in three ends the feud.',
       sources: ['https://www.nature.com/articles/355250a0'],
@@ -101,8 +101,8 @@ HOLES.push({
     },
     {
       title: 'Can kindness spread?',
-      setup: 'Picture a crowd that is nearly all takers. Pairs meet at random for ten rounds, and whoever scores well gets copied by the next generation. How many tit for tat players does it take to turn the crowd?',
-      found: 'The tipping point is just under 6%. A lone tit for tat player among takers dies out. A small group does fine, because now and then they meet each other, and those meetings pay far more than anything takers manage. Nobody has to become a better person. They only have to meet often enough.',
+      setup: 'This crowd is nearly all takers. People pair up at random for ten rounds, and whoever does well gets copied. How many tit for tat players do you need to turn the crowd?',
+      found: '<b>Just under 6% is enough.</b> One tit for tat player alone dies out. A small group does fine, because sometimes they meet each other, and those meetings pay far more than taking does. Nobody had to become a nicer person. They just had to meet often enough.',
       ask: 'How can a few cooperators take over a crowd of takers?',
       keep: 'If there are enough of them to meet each other sometimes, those meetings pay so well that their way gets copied.',
       play(box, done) {
@@ -123,8 +123,8 @@ HOLES.push({
     },
     {
       title: 'The rule that beats you every time',
-      setup: 'For thirty years people thought this game was understood. Then in 2012 William Press and Freeman Dyson found a rule nobody had seen. Choose how often you share with it, and try to come out ahead.',
-      found: 'You can’t. However you play, everything it gains above 1 point is exactly three times what you gain. Sharing every time is the best you can do for yourself, and it is also the best you can do for it. Your one defence is to refuse, and take 1 point each. The rule has a weakness too: when two of them meet, both get nothing extra, so in large crowds they fade and generous players do better.',
+      setup: 'People thought this game was solved. Then in 2012, William Press and Freeman Dyson found a rule nobody had noticed. Choose how often you share with it, and try to come out ahead.',
+      found: '<b>You can’t win.</b> Whatever you do, it gains exactly three times what you gain (counting from 1 point). Sharing every time is your best move, and it’s the best one for the bully too. You can only refuse, and take 1 each. It has a weakness, though: when two of them meet, neither gains anything, so in big crowds they fade away.',
       ask: 'What did Press and Dyson find in 2012, and what is that rule’s weakness?',
       keep: 'A rule that always gains three times what you gain, however you play. It earns nothing extra against its own kind, so it fades in big crowds.',
       sources: ['https://pmc.ncbi.nlm.nih.gov/articles/PMC3387070', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3815207', 'https://arxiv.org/pdf/1304.7205'],

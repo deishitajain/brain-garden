@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brain Garden</title>
-<meta name="description" content="One question can lead anywhere. Pick one, play with it for a minute, and leave knowing something you didn’t.">
+<meta name="description" content="One question can lead anywhere. Pick one and play with it for a minute.">
 <meta property="og:title" content="Brain Garden">
-<meta property="og:description" content="One question can lead anywhere. Pick one, play with it for a minute, and leave knowing something you didn’t.">
-<meta name="theme-color" content="#f9cf5b">
+<meta property="og:description" content="One question can lead anywhere. Pick one and play with it for a minute.">
+<meta name="theme-color" content="#dde3f0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,9 +17,10 @@
 <header class="bar">
   <a class="name" href="#/">Brain Garden</a>
   <nav aria-label="Pages">
-    <button data-do="surprise">Surprise me</button>
+    <a href="#/">Map</a>
     <a href="#/notebook">Notebook</a>
     <a href="#/games">Games</a>
+    <button data-do="surprise">Surprise me</button>
   </nav>
 </header>
 <main id="main" tabindex="-1"></main>
@@ -27,8 +28,8 @@
 <noscript><p class="wrap">Brain Garden needs JavaScript to run.</p></noscript>
 <script src="content.js"></script>
 <script src="memory.js"></script>
-<script src="plants.js"></script>
 <script src="models.js"></script>
+<script src="map.js"></script>
 <script src="digs/parts.js"></script>
 <script src="digs/random.js"></script>
 <script src="digs/cooperate.js"></script>

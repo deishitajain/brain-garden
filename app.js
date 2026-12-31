@@ -1,4 +1,5 @@
 const main = document.getElementById('main');
+const narrow = matchMedia('(max-width: 55.99rem)');
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,7 +14,7 @@ function say(text) {
 }
 
 // ---------- What is saved in this browser ----------
-// The shape is the one the first version used, so old gardens and old
+// The shape is the one the first version used, so old saves and old
 // backups still open. exploredAt and dig were added since.
 
 const EMPTY = {
@@ -116,22 +117,22 @@ function explore(id) {
   return true;
 }
 
-// ---------- Digs and plants ----------
-// Each dig in digs/ is one plant in the garden, and stands on one idea.
+// ---------- Digs ----------
+// Each dig in digs/ is one question on the map, and is remembered through one idea.
 
 const holeOf = id => HOLES.find(h => h.id === id);
 const holeOn = id => HOLES.find(h => h.idea === id);
 const depthOf = hole => Math.max(0, Math.min(hole.levels.length, Math.floor(Number(state.dig[hole.id])) || 0));
 const digLink = hole => `#/dig/${hole.id}/${depthOf(hole) === hole.levels.length ? 1 : depthOf(hole) + 1}`;
 
-// Older gardens have single ideas in them. Each one belongs to a plant.
+// Older saves have single ideas in them. Each one belongs to a question.
 const notesOf = hole => [...ideas.values()].filter(i => i.dig === hole.id && explored(i.id));
-const plantOf = id => holeOn(id)?.id || ideas.get(id)?.dig;
+const digOf = id => holeOn(id)?.id || ideas.get(id)?.dig;
 
 const memory = id => memoryOf(id, state.recallHistory, state.exploredAt[id] || 0);
 const isDue = id => explored(id) && memory(id).dueAt <= Date.now();
 
-// A plant is remembered through its own idea, or through the first older one under it.
+// The idea a question is remembered through: its own, or the first older one under it.
 const heart = hole => explored(hole.idea) ? hole.idea : notesOf(hole)[0]?.id;
 const looseIdeas = () => [...ideas.values()].filter(i => !i.dig && explored(i.id));
 const dueIdeas = () => [...HOLES.map(heart), ...looseIdeas().map(i => i.id)].filter(id => id && isDue(id))
@@ -139,21 +140,19 @@ const dueIdeas = () => [...HOLES.map(heart), ...looseIdeas().map(i => i.id)].fil
 
 // ---------- Pieces used on more than one page ----------
 
-function gardenPicture(start) {
-  const plants = HOLES.map(h => {
-    const id = heart(h);
-    return { id: h.id, words: h.short, title: h.title, played: Boolean(id), depth: depthOf(h), levels: h.levels.length,
-      level: id ? Math.max(...notesOf(h).map(i => memory(i.id).level)) : 0, due: Boolean(id) && isDue(id), href: digLink(h) };
-  });
-  const threads = [...state.trailLinks.map(l => l.split('|')), ...myBridges().map(b => [b.a, b.b])]
-    .map(pair => pair.map(plantOf).sort().join('|'));
-  return drawGarden(plants, [...new Set(threads)].map(t => t.split('|')), start);
+const questionOf = h => {
+  const id = heart(h);
+  return { id: h.id, words: h.short, title: h.title, played: Boolean(id), depth: depthOf(h), levels: h.levels.length, due: Boolean(id) && isDue(id), href: digLink(h) };
+};
+
+function mapPicture(start) {
+  const ways = HOLES.flatMap(h => DOORS[h.id].map(([to]) => [h.id, to]));
+  const walked = [...state.trailLinks.map(l => l.split('|')), ...myBridges().map(b => [b.a, b.b])].map(pair => pair.map(digOf));
+  return drawMap(HOLES.map(questionOf), ways, walked, start, narrow.matches);
 }
 
-// The first version put a sample bridge in every new garden. Only show ones someone wrote.
+// The first version put a sample bridge in every new save. Only show ones someone wrote.
 const myBridges = () => state.bridges.filter(b => b.explanation);
-
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Long pages are split into short ones, with these links along the top.
 const tabs = (label, list, current) => `<nav class="tabs" aria-label="${label}">${list.map(([href, name]) => `<a href="#/${href}"${href === current ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
@@ -189,7 +188,7 @@ function answer(button) {
     ${sourceLinks(step.sources)}
     ${next
       ? `<p class="onward">${esc(step.link)}<br><a class="go" href="#/path/${path.id}/${n + 2}" data-from="${step.id}" data-to="${next.id}">${esc(step.door)}</a></p>`
-      : `<p class="onward">That is the end of this path. <a class="go" href="#/">Back to the garden</a></p>`}`;
+      : `<p class="onward">That is the end of this path. <a class="go" href="#/">Back to the map</a></p>`}`;
   if (isNew) {
     say('Added to your notebook.');
   }
@@ -202,7 +201,7 @@ function home() {
   const due = dueIdeas();
   let words, sign;
   if (!played.length) {
-    words = '<p>Each plant is a question you can play with. Try one, and you’ll leave knowing something you didn’t. Then see where it takes you.</p>';
+    words = '<p>Each circle is a question you can play with. No lessons, no tests. Try one, get surprised, follow the lines.</p>';
     sign = `<h2>Start here. Can you be random?</h2><p>Press either one. I’ll try to guess what you press next.</p>
       <div class="coins"><button data-do="begin" data-press="H">Heads</button><button data-do="begin" data-press="T">Tails</button></div>`;
   } else {
@@ -210,14 +209,14 @@ function home() {
     const last = state.trailLinks.at(-1)?.split('|')[1];
     const fresh = HOLES.filter(h => !depthOf(h));
     const next = half || fresh.find(h => h.idea === last) || fresh[0];
-    words = `<p>${played.length === HOLES.length ? 'Every plant is growing. ' : `${played.length} of ${HOLES.length} plants are growing. `}Pick any one you like, or press Surprise me.</p>`;
-    if (due.length) words += `<p><a href="#/recall">${due.length === 1 ? 'One plant is leaning.' : `${due.length} plants are leaning.`} See what you still remember</a></p>`;
-    sign = next ? `<p>${half ? `You’re ${depthOf(half)} of ${half.levels.length} levels down` : 'You haven’t tried this one'}</p><h2>${esc(next.title)}</h2>
-        <p>${half ? esc(half.levels[depthOf(half)].title) : esc(next.about)}</p><a class="button main" href="${digLink(next)}">${half ? 'Keep digging' : 'Try it'}</a>`
-      : '<h2>You’ve been to the bottom of everything.</h2><p>Play any of them again, or join two of them up in your notebook.</p><a class="button main" href="#/notebook/bridges">Build a bridge</a>';
+    words = `<p>${played.length === HOLES.length ? 'You’ve tried all eleven. ' : `You’ve tried ${played.length} of ${HOLES.length}. `}Pick any circle.</p>`;
+    if (due.length) words += `<p><a href="#/recall">${due.length === 1 ? 'One question is fading. Do you still remember it?' : `${due.length} questions are fading. Do you still remember them?`}</a></p>`;
+    sign = next ? `<p>${half ? `You left off here. Next is level ${depthOf(half) + 1} of ${half.levels.length}` : 'Try this one next'}</p><h2>${esc(next.title)}</h2>
+        <p>${half ? esc(half.levels[depthOf(half)].title) : esc(next.about)}</p><a class="button main" href="${digLink(next)}">${half ? 'Keep going' : 'Try it'}</a>`
+      : '<h2>You’ve finished all eleven.</h2><p>Play any of them again. Or pick two and say what connects them.</p><a class="button main" href="#/notebook/bridges">Connect two ideas</a>';
   }
-  return `<div class="home"><div class="wrap wide opening"><div><h1>One question can lead anywhere.</h1>${words}</div><div class="sign">${sign}</div></div>
-    <div class="picture">${gardenPicture(played.length ? '' : 'random')}</div></div>`;
+  return `<div class="home"><div class="opening"><h1>One question can lead anywhere.</h1>${words}<div class="sign">${sign}</div><p id="hint" aria-hidden="true"></p></div>
+    <div class="picture">${mapPicture(played.length ? '' : 'random')}<p class="key"><span class="ringed"></span>Each orange ring is a level you’ve done<button class="link" data-do="surprise">Surprise me</button></p></div></div>`;
 }
 
 // One level is one screen. `#/dig/bet/3` is a level and `#/dig/bet/end` is the bottom.
@@ -226,55 +225,54 @@ function digPage(id, number) {
   if (!hole) return id ? missing() : home();
   const last = hole.levels.length;
   const reached = depthOf(hole);
-  const shaft = here => last < 2 ? '' : `<nav class="shaft" aria-label="Levels">${hole.levels.map((l, i) => i <= reached
+  const shaft = here => `<nav class="shaft" aria-label="Where you are"><a class="back-link" href="#/">All questions</a><span class="here">${esc(hole.short)}</span><span class="steps"><span class="count">${here ? `Level ${here} of ${last}` : 'Finished'}</span>${hole.levels.map((l, i) => i <= reached
     ? `<a href="#/dig/${id}/${i + 1}" class="${i < reached ? 'full' : ''}"${i + 1 === here ? ' aria-current="step"' : ''} aria-label="Level ${i + 1}: ${esc(l.title)}" title="${esc(l.title)}">${i + 1}</a>`
-    : `<span role="img" aria-label="Level ${i + 1}, not reached yet">${i + 1}</span>`).join('')}</nav>`;
+    : `<span role="img" aria-label="Level ${i + 1}, not reached yet">${i + 1}</span>`).join('')}</span></nav>`;
   if (number === 'end') {
     if (reached < last) return missing();
     const ways = [...new Map(DOORS[id].map(d => [d[0], d])).values()].slice(0, 3);
-    return `<div class="dig wrap wide">${shaft(0)}<div class="split"><div><p class="small">${esc(hole.title)}</p><h1>That’s the bottom.</h1>
-      <p>Its root now goes all the way down. In a day or so the plant will lean, and you can see what stayed with you.</p>
-      <p><a class="button main" href="#/">See it in the garden</a></p>
-      <p class="small">To keep going on this one: ${hole.further.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${esc(name)}</a>`).join(', ')}.</p></div>
-      <div><h2>Where next?</h2><ul class="ways">${ways.map(([to, words]) => `<li>${doorLink(hole, to, words)}</li>`).join('')}</ul></div></div></div>`;
+    return `<div class="dig wrap wide">${shaft(0)}<div class="split"><div><h1>You’ve finished this one.</h1>
+      <p>All its rings are filled in on your map. Tomorrow I’ll ask you about it, to see what stuck.</p>
+      <p><a class="button main" href="#/">Back to the map</a></p>
+      <p class="small">Want to read more? ${hole.further.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${esc(name)}</a>`).join(', ')}.</p></div>
+      <div><svg class="emblem" data-id="${id}" viewBox="-80 -80 160 160" aria-hidden="true">${disc(questionOf(hole))}</svg><h2>Where next?</h2><ul class="ways">${ways.map(([to, words]) => `<li>${doorLink(hole, to, words)}</li>`).join('')}</ul></div></div></div>`;
   }
   const n = Number(number || 1);
   const level = hole.levels[n - 1];
   if (!level || n > reached + 1) return missing();
   const [to, words] = DOORS[id][n - 1];
-  const title = level.title === hole.title ? '' : `<p class="small">${esc(hole.title)}</p>`;
   return `<div class="dig wrap wide" data-hole="${id}" data-level="${n}">${shaft(n)}
-    <div class="split"><div>${title}<h1>${esc(level.title)}</h1><p id="setup">${level.setup}</p><div id="means" aria-live="polite" hidden></div>
-      <p class="row down">${n > 1 ? `<a class="button" href="#/dig/${id}/${n - 1}">Back up</a>` : ''}<button id="skip" data-do="tell">Just tell me</button><button id="retry" data-do="retry" hidden>Try it again</button><a class="button main" id="down" href="#/dig/${id}/${n < last ? n + 1 : 'end'}"${n > reached ? ' hidden' : ''}>${n < last ? 'Dig deeper' : 'Reach the bottom'}</a></p>
-      <p id="door" hidden>Or go sideways<br>${doorLink(hole, to, words)}</p></div>
+    <div class="split"><div><h1>${esc(level.title)}</h1><p id="setup">${level.setup}</p><div id="means" aria-live="polite" hidden></div>
+      <p class="row down"><button id="skip" data-do="tell">Just tell me</button><button id="retry" data-do="retry" hidden>Try it again</button><a class="button main next" id="down" href="#/dig/${id}/${n < last ? n + 1 : 'end'}"${n > reached ? ' hidden' : ''}>${n < last ? `<small>Next level</small>${esc(hole.levels[n].title)}` : 'Finish'}</a></p>
+      <p id="door" hidden><small>Or jump to another question</small>${doorLink(hole, to, words)}</p></div>
     <div id="stage"></div></div></div>`;
 }
 
 const doorLink = (from, to, words) => `<a href="${digLink(holeOf(to))}" data-from="${from.idea}" data-to="${holeOf(to).idea}">${esc(words)}</a>`;
 
-// What you have found out so far, one plant at a time.
+// What you have found out so far, one question at a time.
 function notebookPage(tab) {
   const played = HOLES.filter(heart);
-  const top = `<h1>Notebook</h1>${tabs('Notebook', [['notebook', 'What you found'], ['notebook/bridges', 'Bridges'], ['notebook/files', 'Save or add']], ['bridges', 'files'].includes(tab) ? `notebook/${tab}` : 'notebook')}`;
+  const top = `<h1>Notebook</h1>${tabs('Notebook', [['notebook', 'What you found'], ['notebook/bridges', 'Connections'], ['notebook/files', 'Save or add']], ['bridges', 'files'].includes(tab) ? `notebook/${tab}` : 'notebook')}`;
   const mine = [...ideas.values()].filter(i => explored(i.id));
   if (tab === 'bridges') return `<div class="wrap">${top}${bridgesTab(mine)}</div>`;
   if (tab === 'files') return `<div class="wrap">${top}${filesTab()}</div>`;
   const loose = looseIdeas();
-  if (!played.length && !loose.length) return `<div class="wrap">${top}<p>It’s empty for now. Everything you find out lands here in a line or two, so you never have to take notes.</p><p><a class="button main" href="#/">Pick a plant</a></p></div>`;
+  if (!played.length && !loose.length) return `<div class="wrap">${top}<p>It’s empty for now. When you find something out, I’ll write it down here for you.</p><p><a class="button main" href="#/">Pick a question</a></p></div>`;
   const hole = holeOf(tab) || (tab !== 'more' && played[0]);
   if (tab && !hole && tab !== 'more') return missing();
   const old = hole ? notesOf(hole).filter(i => i.id !== hole.idea || !depthOf(hole)) : loose;
   const found = hole ? hole.levels.slice(0, depthOf(hole)) : [];
-  return `<div class="wrap wide">${top}<div class="notes"><nav aria-label="Plants">${played.map(h => `<a href="#/notebook/${h.id}"${h === hole ? ' aria-current="page"' : ''}>${esc(h.short.join(' '))}</a>`).join('')}${loose.length ? `<a href="#/notebook/more"${hole ? '' : ' aria-current="page"'}>Other ideas</a>` : ''}</nav>
+  return `<div class="wrap wide">${top}<div class="notes"><nav aria-label="Questions">${played.map(h => `<a href="#/notebook/${h.id}"${h === hole ? ' aria-current="page"' : ''}>${esc(h.short)}</a>`).join('')}${loose.length ? `<a href="#/notebook/more"${hole ? '' : ' aria-current="page"'}>Other ideas</a>` : ''}</nav>
     <div>${found.length ? `<ol>${found.map((l, i) => `<li><a href="#/dig/${hole.id}/${i + 1}">${esc(l.title)}</a><br>${esc(l.keep)}</li>`).join('')}</ol>` : ''}
     ${old.length ? `<p>${found.length ? 'Also here: ' : ''}${old.map(i => `<a href="#/idea/${i.id}">${esc(i.title)}</a>`).join(', ')}</p>` : ''}
-    ${hole && depthOf(hole) < hole.levels.length ? `<p><a class="button main" href="${digLink(hole)}">${depthOf(hole) ? 'Keep digging' : 'Play with this one'}</a></p>` : ''}</div></div></div>`;
+    ${hole && depthOf(hole) < hole.levels.length ? `<p><a class="button main" href="${digLink(hole)}">${depthOf(hole) ? 'Keep going' : 'Play with this one'}</a></p>` : ''}</div></div></div>`;
 }
 
 function filesTab() {
   const packs = state.reviewedPacks.filter(p => p.title);
   const extra = [...ideas.values()].filter(i => i.sources);
-  return `<p>Your garden is saved in this browser only, with no account. Save a copy now and then, or use one to move it to another device.</p>
+  return `<p>Everything is saved in this browser only, with no account. Save a copy now and then, or use one to move it to another device.</p>
     <p class="row"><button data-do="backup">Save a copy</button><label class="button">Open a copy<input type="file" accept=".json,application/json" data-file="backup"></label></p>
     <h2>Add your own ideas</h2>
     <p>A pack is a file of extra ideas with sources. You see everything in it before it goes in.</p>
@@ -287,12 +285,12 @@ function bridgesTab(mine) {
   const bridges = myBridges();
   const title = b => esc(ideas.get(b)?.title || state.learned.find(l => l.id === b)?.title || b);
   const list = bridges.length ? `<ul class="bridges">${bridges.map(b => `<li><strong>${title(b.a)}</strong> and <strong>${title(b.b)}</strong><br>${esc(b.explanation)} <button class="link" data-do="unbridge" data-a="${esc(b.a)}" data-b="${esc(b.b)}">Remove</button></li>`).join('')}</ul>` : '';
-  if (mine.length < 2) return `<p>A bridge is a sentence that connects two of your ideas. Play with two plants first.</p>${list}`;
-  return `<p>Pick two ideas and say in a sentence what connects them. There is no right answer.</p>
+  if (mine.length < 2) return `<p>Here you can say what connects two of your ideas. Play with two questions first.</p>${list}`;
+  return `<p>Pick two ideas and say what connects them. There’s no right answer, and it adds a line to your map.</p>
     <form id="bridge">
       <div class="pair">${['a', 'b'].map((k, n) => `<label>${n ? 'and' : 'Between'}<select name="${k}">${mine.map((i, j) => `<option value="${i.id}"${j === n ? ' selected' : ''}>${esc(i.title)}</option>`).join('')}</select></label>`).join('')}</div>
       <label>What connects them?<textarea name="why" rows="2" required maxlength="600"></textarea></label>
-      <button class="main">Save bridge</button>
+      <button class="main">Save</button>
     </form>${list}`;
 }
 
@@ -328,10 +326,10 @@ function recallCard(idea) {
 function recallPage(id) {
   const idea = id ? ideas.get(id) : dueIdeas()[0];
   if (id && !(idea && explored(id))) return missing();
-  if (!idea) return '<div class="wrap"><h1>Nothing is leaning.</h1><p>A day after you play with something, its plant leans, and you can check what stayed with you. The gap gets longer every time you remember.</p><p><a class="button main" href="#/">Back to the garden</a></p></div>';
+  if (!idea) return '<div class="wrap"><h1>Nothing to remember yet.</h1><p>A day after you play with a question, I’ll ask you about it here. Each time you remember, I’ll wait longer before asking again.</p><p><a class="button main" href="#/">Back to the map</a></p></div>';
   const card = recallCard(idea);
   return `<div class="wrap wide split"><div><p class="small">${esc(card.name)}</p>
-    <h1 class="ask-again">${esc(card.ask)}</h1><p>Answer in your head, or out loud. Nobody’s marking it.</p></div>
+    <h1 class="ask-again">${esc(card.ask)}</h1><p>Say it in your head. Nobody’s marking it.</p></div>
     <div><p><button class="main" data-do="look" data-id="${idea.id}">Show me</button></p>
     <div id="shown" aria-live="polite"></div></div></div>`;
 }
@@ -358,7 +356,7 @@ function gamesPage(tab) {
       <label>Anything you noticed?<textarea id="note" rows="2">${esc(entry.note)}</textarea></label></div>`;
   }
   if (tab) return missing();
-  return `<div class="wrap wide"><h1>Need a break?</h1><p>These are free games on other sites, for when you want to think about something else.</p>
+  return `<div class="wrap wide"><h1>Need a break?</h1><p>Free games on other sites, for when your brain wants something else.</p>
     <ul class="games">${shuffled.slice(0, 6).map(g => `<li><a href="${g.url}" target="_blank" rel="noopener" data-game-link="${g.id}">${esc(g.name)}</a><span>${esc(g.about)}</span></li>`).join('')}</ul>
     <p class="row"><button data-do="shuffle">Show me others</button><a class="button" href="#/games/diary">Keep a diary</a></p></div>`;
 }
@@ -367,8 +365,6 @@ function startLevel() {
   const box = main.querySelector('[data-hole]');
   if (box) HOLES.find(h => h.id === box.dataset.hole).levels[box.dataset.level - 1].play(document.getElementById('stage'), tellLevel);
 }
-
-const narrow = matchMedia('(max-width: 55.99rem)');
 
 // Called when someone has tried the thing, or asked to be told. With room for two
 // columns, the meaning takes the place of the set-up. On a phone it waits behind a
@@ -386,8 +382,8 @@ function tellLevel(first = '', asked = false) {
   if (depthOf(hole) < n) {
     state.dig[hole.id] = n;
     save();
-    if (explore(hole.idea)) say('Something just grew in your garden.');
-    else say('Its root just got deeper.');
+    if (explore(hole.idea)) say('New on your map.');
+    else say(n === hole.levels.length ? 'All levels done.' : `Level ${n} done.`);
   }
   if (narrow.matches && !asked) {
     const skip = document.getElementById('skip');
@@ -410,7 +406,7 @@ function showMeaning(on) {
   id('down').hidden = !on;
 }
 
-const missing = () => '<div class="wrap"><h1>Nothing grows here.</h1><p><a class="button main" href="#/">Back to the garden</a></p></div>';
+const missing = () => '<div class="wrap"><h1>There’s nothing here.</h1><p><a class="button main" href="#/">Back to the map</a></p></div>';
 
 // ---------- Getting around ----------
 
@@ -429,15 +425,19 @@ function show(moved) {
   main.innerHTML = (Object.hasOwn(PAGES, page) ? PAGES[page] : missing)(...rest);
   // The ground gets darker the deeper you are.
   const level = main.querySelector('[data-level]')?.dataset.level;
-  document.body.className = main.querySelector('.dig') ? `under d${level || 6}` : main.querySelector('.home') ? 'sky' : '';
+  document.body.className = main.querySelector('.dig') ? `under d${level || 6}` : main.querySelector('.home') ? 'front' : '';
   startLevel();
-  // Keep the chosen plant in view in the notebook's sideways list.
+  // The map draws itself once, then each figure plays when you point at it.
+  main.querySelectorAll('.spot').forEach((s, i) => playFigure(s, s.dataset.id, i * 160));
+  const emblem = main.querySelector('.emblem');
+  if (emblem) playFigure(emblem, emblem.dataset.id);
+  // Keep the chosen question in view in the notebook's sideways list.
   const chosen = main.querySelector('.notes nav [aria-current]');
   if (chosen) chosen.parentElement.scrollLeft = chosen.offsetLeft - 20;
   const heading = main.querySelector('h1').textContent;
   document.title = main.querySelector('.home') ? 'Brain Garden' : `${heading} | Brain Garden`;
   document.querySelectorAll('.bar nav a').forEach(a => {
-    if (a.getAttribute('href') === `#/${page}`) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('href') === `#/${page === 'dig' ? '' : page}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   if (moved) {
@@ -445,6 +445,24 @@ function show(moved) {
     main.focus({ preventScroll: true });
   }
 }
+
+narrow.addEventListener('change', () => { if (main.querySelector('.home')) show(); });
+
+// Pointing at a question says what it is and shows where it leads.
+let pointed;
+function point(e) {
+  const map = main.querySelector('.map');
+  if (!map) return;
+  const spot = e.target.closest?.('.spot');
+  const id = spot?.dataset.id;
+  if (id !== pointed && spot) playFigure(spot, id);
+  pointed = id;
+  map.querySelectorAll('.way').forEach(w => w.classList.toggle('lit', Boolean(id) && w.dataset.ends.split('|').includes(id)));
+  const hole = id && holeOf(id);
+  document.getElementById('hint').innerHTML = hole ? `<strong>${esc(hole.title)}</strong><br>${esc(hole.about)}<br>${hole.levels.length} ${hole.levels.length === 1 ? 'level' : 'levels'}${depthOf(hole) ? `, ${depthOf(hole)} done` : ''}` : '';
+}
+document.addEventListener('mouseover', point);
+document.addEventListener('focusin', point);
 
 addEventListener('hashchange', () => { if (location.hash !== '#main') show(true); });
 
@@ -539,7 +557,7 @@ document.addEventListener('submit', e => {
     state.bridges.push({ a, b, label: '', explanation });
     save();
     show();
-    say('Bridge saved.');
+    say('Saved. There’s a new line on your map.');
   }
   if (e.target.id === 'own') {
     const name = data.get('game').trim();
@@ -575,7 +593,7 @@ async function openFile(kind, file) {
   }
   if (kind === 'backup') {
     if (data?.format !== 'brain-garden-backup' || !validGarden(data.garden)) return say('That is not a Brain Garden copy.');
-    if (!confirm('Open this copy? It replaces the garden in this browser.')) return;
+    if (!confirm('Open this copy? It replaces what’s saved in this browser.')) return;
     state = { ...structuredClone(EMPTY), ...data.garden };
     save();
     location.reload();

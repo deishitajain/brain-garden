@@ -2,16 +2,16 @@ HOLES.push({
   id: 'bet',
   idea: 'kelly',
   area: 'finance',
-  short: ['How much', 'to bet?'],
+  short: 'How much to bet?',
   title: 'How much should you bet?',
   about: 'Start with a coin that is on your side. Finish at what information is worth.',
   levels: [
     {
       title: 'A coin that is on your side',
-      setup: 'This coin lands heads 60% of the time, and you always bet on heads. You have ₹1,000 and 20 flips. Choose how much of what you have goes on each one.',
-      found: 'In a 2016 experiment 61 people, mostly finance students and young professionals, got $25 and a coin just like this for half an hour. More than a quarter lost everything, and 18 of them bet the lot on a single flip. The coin was never the problem. The size of the bet was.',
+      setup: 'This coin lands heads 60% of the time, and you always bet on heads. You have ₹1,000 and 20 flips. Choose how much to bet each time.',
+      found: '<b>The coin was never the problem. The size of the bet was.</b> In 2016, 61 people, mostly finance students and young professionals, got $25 and a coin just like this for half an hour. More than a quarter of them lost everything. 18 bet the lot on one flip.',
       ask: 'You have a coin that favours you. How can you still go broke?',
-      keep: 'By betting too much at once. Having an edge and choosing the size of the bet are separate problems.',
+      keep: 'By betting too much at once. Being right and betting the right amount are two different things.',
       sources: ['https://arxiv.org/pdf/1701.01427'],
       play(box, done) {
         const random = freshRandom();
@@ -39,8 +39,8 @@ HOLES.push({
     },
     {
       title: 'Rich on average, broke in practice',
-      setup: 'A fair coin. Heads adds 50% to everything you own, tails takes 40%. On average each flip makes you 5% richer. Send a thousand people through 50 flips and see how they do.',
-      found: 'One win and one loss leaves you with 1.5 × 0.6, which is 90% of what you had. Most people get roughly equal wins and losses, so most people shrink. The average still looks wonderful because a handful become absurdly rich. You only live one of those thousand lives, so the average is the wrong thing to look at.',
+      setup: 'A fair coin. Heads adds 50% to all your money. Tails takes away 40%. On average, each flip makes you 5% richer. Send a thousand people through 50 flips and see how they do.',
+      found: '<b>The average got rich. Most people didn’t.</b> One win and one loss leaves you with 90% of what you had. Most people get about the same number of each, so most people shrink. The average only looks great because a few people get absurdly rich. You only get one life, so the average can fool you.',
       ask: 'How can a bet that gains 5% on average ruin most of the people who take it?',
       keep: 'A win and a loss together multiply to less than one, so most people shrink. A few huge winners hold up the average.',
       sources: ['https://www.nature.com/articles/s41567-019-0732-0'],
@@ -50,7 +50,7 @@ HOLES.push({
           const { ends, average, middle, up } = thousandLives(freshRandom());
           button.textContent = 'Send in another 1,000';
           box.querySelector('.result').innerHTML = `<div class="people" role="img" aria-label="${up} of 1,000 people finished with more than they started with">${ends.filter((_, i) => i % 5 === 2).map(m => `<i class="${m > 100 ? 'up' : ''}"></i>`).join('')}</div>
-            <p class="legend"><i style="background:${YOU}"></i>finished richer<i style="background:#6b5745"></i>finished poorer. Each dot is five people.</p>
+            <p class="legend"><i style="background:${YOU}"></i>finished richer<i style="background:#41538c"></i>finished poorer. Each dot is five people.</p>
             <p>Everyone began with ₹100. The average person has <strong>₹${Math.round(average).toLocaleString('en-IN')}</strong>. The person in the middle has <strong>₹${Math.round(middle)}</strong>.</p>`;
           done(`Only ${up} of your 1,000 people came out ahead.`);
         });
@@ -58,8 +58,8 @@ HOLES.push({
     },
     {
       title: 'Find the top of the hill',
-      setup: 'Back to the 60% coin. Bet nothing and you never grow. Bet everything and you will go broke. Somewhere between them is a size that grows your money fastest. Move the slider until you find it.',
-      found: 'The top is at 20%, and there is a rule for it: your chance of winning minus your chance of losing, 60 minus 40. John Kelly published it in 1956. Now look at the right of the hill. Past about 39% your money shrinks over time, even though every single bet is in your favour.',
+      setup: 'Back to the 60% coin. Bet nothing and you never grow. Bet everything and you’ll go broke. Somewhere in between is the best size. Move the slider until you find it.',
+      found: '<b>The best bet is 20%.</b> It’s your chance of winning minus your chance of losing: 60 minus 40. John Kelly published this in 1956. Now look at the right side of the hill. Past about 39% you slowly lose money, even though every single bet is in your favour.',
       ask: 'For an even-money bet, what size grows your money fastest?',
       keep: 'The chance of winning minus the chance of losing. A 60% coin gives 20%, and betting about double that stops all growth.',
       sources: ['https://homepage.sns.it/marmi/esameIUE/kelly.pdf'],
@@ -73,7 +73,7 @@ HOLES.push({
           const g = growth(size / 100, 0.6);
           box.querySelector('output').textContent = `${size}%`;
           const after = 1000 * 2 ** (g * 100);
-          box.querySelector('.result').innerHTML = `${plot({ x: [0, 70], y: [-12, 4], zero: 0, lines: [{ points: all.slice(0, seen + 1), colour: '#e9dcc6' }], dot: [size, g * 100], across: 'Size of each bet, 0 to 70%', up: 'How fast your money grows' })}
+          box.querySelector('.result').innerHTML = `${plot({ x: [0, 70], y: [-12, 4], zero: 0, lines: [{ points: all.slice(0, seen + 1), colour: '#dfe6f5' }], dot: [size, g * 100], across: 'Size of each bet, 0 to 70%', up: 'How fast your money grows' })}
             <p>₹1,000 typically becomes <strong>₹${after < 1 ? 'nothing' : Math.round(after).toLocaleString('en-IN')}</strong> after 100 flips.</p>`.replace('₹nothing', 'nothing');
         };
         draw();
@@ -89,10 +89,10 @@ HOLES.push({
     },
     {
       title: 'What if you are wrong about the coin?',
-      setup: 'You believe it lands heads 60% of the time, so you bet 20%. But nobody hands you the true number in real life. Change what the coin really does and compare betting the full amount with betting half of it.',
-      found: 'If the coin is really 55%, your full bet is double what it should be and your growth is gone. Half the bet still grows. Even when you were right all along, betting half keeps about three quarters of the growth with half the swings. That is why people who use this rule often bet less than it says.',
+      setup: 'You think the coin lands heads 60% of the time, so you bet 20%. But in real life nobody tells you the true number. Change what the coin really does, and compare a full bet with half of it.',
+      found: '<b>Bet half, in case you’re wrong.</b> If the coin is really 55%, your full bet is double what it should be, and your money stops growing. Half the bet still grows. Even if you were right all along, half keeps about three quarters of the growth with half the ups and downs.',
       ask: 'Why bet half of what the Kelly rule says?',
-      keep: 'You are rarely sure of your edge. Half keeps about three quarters of the growth and forgives you for being too confident.',
+      keep: 'You’re rarely sure of your odds. Half keeps about three quarters of the growth, and forgives you for being too confident.',
       play(box, done) {
         box.innerHTML = `${slider('truth', 'The coin really lands heads', 50, 65, 60)}<div class="result"></div>`;
         const draw = () => {
@@ -110,10 +110,10 @@ HOLES.push({
     },
     {
       title: 'What a secret tip is worth',
-      setup: 'Kelly worked at Bell Labs, on telephone lines. He imagined a gambler with a crackly private wire carrying tips before each result. Change how often the tips are right, and compare two numbers that seem to have nothing to do with each other.',
-      found: 'They are the same number. The fastest your money can grow, counted in doublings per bet, equals the information in each tip, counted in bits. A tip that is always right carries one bit and doubles your money every time. A tip that is right half the time carries nothing and earns nothing. Kelly called his paper “A New Interpretation of Information Rate”. The betting rule was almost a side effect.',
+      setup: 'Kelly worked on telephone lines. He imagined a gambler with a crackly private phone, getting a tip before each result. Change how often the tips are right, and watch two numbers that seem to have nothing in common.',
+      found: '<b>They’re the same number.</b> One is how fast your money can double. The other is how much information is in each tip, measured in bits. A tip that’s always right is one bit, and it doubles your money every time. A tip that’s right half the time tells you nothing and earns you nothing.',
       ask: 'What did Kelly find when he compared betting with information?',
-      keep: 'At fair odds, the fastest your money can grow, in doublings per bet, equals the information you receive, in bits.',
+      keep: 'They’re the same number. At fair odds, how fast your money can double equals how much information you’re given, in bits.',
       sources: ['https://homepage.sns.it/marmi/esameIUE/kelly.pdf'],
       play(box, done) {
         box.innerHTML = `${slider('right', 'The tips are right', 50, 100, 60)}<div class="result"></div>`;

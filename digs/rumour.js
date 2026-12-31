@@ -2,14 +2,14 @@ HOLES.push({
   id: 'rumour',
   idea: 'bankrun',
   area: 'finance',
-  short: ['Can a rumour', 'empty a bank?'],
+  short: 'Can a rumour empty a bank?',
   title: 'Can a rumour empty a bank?',
   about: 'Start a panic, stop it with one person, then watch a price lose its mind.',
   levels: [
     {
       title: 'Start a panic',
-      setup: 'Fifty people have money in this bank. The number on each is how many others must leave before they do too. The bank survives if 20 or fewer go. Start the rumour, then see if you can save the bank by calming one person.',
-      found: 'One calm person can save the bank. Two crowds that differ by a single person can end in opposite ways, and from outside you’d call one a panicking mob and the other sensible. Mark Granovetter worked this out in 1978, about riots. What a crowd does tells you very little about what the people in it wanted.',
+      setup: 'Fifty people keep money in this bank. The number on each person is how many others must leave before they leave too. If more than 20 go, the bank dies. Start the rumour, then try to save the bank by calming one person.',
+      found: '<b>One calm person can save the bank.</b> Two crowds can be the same except for one person, and end in opposite ways. You’d call one a panicking mob and the other sensible. Mark Granovetter worked this out in 1978, about riots. What a crowd does tells you very little about what each person wanted.',
       ask: 'How can two nearly identical crowds behave in opposite ways?',
       keep: 'Each person waits for a certain number to go first. Take out one link and the chain stops, so one person can change everything.',
       sources: ['https://www.gwern.net/doc/sociology/1978-granovetter.pdf'],
@@ -50,8 +50,8 @@ HOLES.push({
     },
     {
       title: 'Guess what everyone will guess',
-      setup: 'Everyone picks a number from 0 to 100. The winner is whoever is closest to two thirds of the average. Choose yours, and you’ll be playing against 19,196 real people who entered this in a Danish newspaper.',
-      found: 'If people picked at random the average would be 50, so 33 looks clever. But if others think of 33, you want 22, then 15, and all the way down to 0. Zero is the only answer that perfect reasoning allows, and it loses, because real people stop after a step or two. The trick is to be exactly one step ahead. Markets work a lot like this.',
+      setup: 'Everyone picks a number from 0 to 100. The winner is closest to two thirds of the average. Pick yours. You’re up against 19,196 real people who played this in a Danish newspaper.',
+      found: '<b>The perfectly logical answer loses.</b> If people pick at random, the average is 50, so 33 looks clever. But if everyone thinks that, you want 22. Then 15. Then all the way down to 0. Real people stop after a step or two, so the trick is to be just one step ahead. Markets work a lot like this.',
       ask: 'In “two thirds of the average”, why does perfect logic lose?',
       keep: 'Logic leads down to 0, but real people stop after a step or two. You win by staying one step ahead of them, not ten.',
       sources: ['https://aperiodical.com/2015/08/new-york-times-puzzle-is-pure-game-theory/'],
@@ -64,20 +64,20 @@ HOLES.push({
         onTry(box, () => {
           const mine = Number(input.value), won = 21.6, off = Math.abs(mine - won);
           const px = v => 10 + v * 3.8;
-          box.querySelector('.result').innerHTML = `<svg class="plot" viewBox="0 0 400 120" role="img" aria-label="You picked ${mine}. The winning number was 21.6."><line x1="10" x2="390" y1="70" y2="70" stroke="#7d6a58" stroke-width="2"/>
-            ${[[50, 'at random'], [33, 'one step'], [22.2, ''], [14.8, ''], [0, 'pure logic']].map(([v, t]) => `<circle cx="${px(v)}" cy="70" r="4" fill="#8f7a64"/><text x="${px(v)}" y="94" text-anchor="${v ? 'middle' : 'start'}">${t}</text>`).join('')}
+          box.querySelector('.result').innerHTML = `<svg class="plot" viewBox="0 0 400 120" role="img" aria-label="You picked ${mine}. The winning number was 21.6."><line x1="10" x2="390" y1="70" y2="70" stroke="#5b6ea3" stroke-width="2"/>
+            ${[[50, 'at random'], [33, 'one step'], [22.2, ''], [14.8, ''], [0, 'pure logic']].map(([v, t]) => `<circle cx="${px(v)}" cy="70" r="4" fill="#7487b8"/><text x="${px(v)}" y="94" text-anchor="${v ? 'middle' : 'start'}">${t}</text>`).join('')}
             <path d="M${px(won)} 62 V34" stroke="${THEM}" stroke-width="2"/><text x="${px(won)}" y="26" text-anchor="middle">won: 21.6</text>
-            <circle cx="${px(mine)}" cy="70" r="8" fill="${YOU}" stroke="#2c1f15" stroke-width="2"/><text x="${px(mine)}" y="114" text-anchor="middle">you: ${mine}</text></svg>`;
+            <circle cx="${px(mine)}" cy="70" r="8" fill="${YOU}" stroke="#0d1435" stroke-width="2"/><text x="${px(mine)}" y="114" text-anchor="middle">you: ${mine}</text></svg>`;
           done(off < 2 ? 'That’s about as close as anyone gets.' : `You were ${off.toFixed(1)} away. ${mine > won ? 'You expected less thinking from them than they did.' : 'You expected more thinking from them than they did.'}`);
         });
       },
     },
     {
       title: 'A price with nothing wrong',
-      setup: 'This company never changes. It’s worth ₹100, every single day. Some traders buy when it’s below that and sell when it’s above. The rest just copy whichever way the price moved last. Turn up the copying.',
-      found: 'Nothing ever happened to the company. A little copying barely shows, and then somewhere past two thirds the price starts swinging, with booms and crashes that would each get their own headline. Everyone would find a reason for them. Sometimes the reason is only that people were watching each other.',
+      setup: 'This company never changes. It’s worth ₹100 every single day. Some traders buy when it’s cheap and sell when it’s not. The rest just copy the last move. Turn up the copying.',
+      found: '<b>It crashed, and nothing had happened.</b> A little copying barely shows. Then somewhere past two thirds, the price starts swinging up and down. Each crash would get its own headline, and everyone would find a reason for it. Sometimes the only reason is that people were watching each other.',
       ask: 'How can a price crash when nothing has gone wrong?',
-      keep: 'When enough people copy the last move and ignore the value, small nudges feed on themselves and turn into booms and crashes.',
+      keep: 'When enough people copy the last move and ignore what the thing is worth, small nudges turn into booms and crashes.',
       play(box, done) {
         let seed = 6;
         box.innerHTML = `${slider('copy', 'Traders who copy', 0, 95, 10, 5)}<div class="result"></div>${buttons([['again', 'Run another year']])}`;
@@ -86,7 +86,7 @@ HOLES.push({
           box.querySelector('output').textContent = `${c}%`;
           const line = priceWalk(c / 100, randomFrom(seed));
           const low = Math.min(...line), high = Math.max(...line);
-          box.querySelector('.result').innerHTML = `${plot({ x: [0, 161], y: [0, 200], lines: [{ points: [[0, 100], [161, 100]], colour: '#8f7a64' }, { points: line.map((v, i) => [i, v]), colour: YOU }], across: 'one simulated year', up: 'Price, ₹0 to ₹200' })}
+          box.querySelector('.result').innerHTML = `${plot({ x: [0, 161], y: [0, 200], lines: [{ points: [[0, 100], [161, 100]], colour: '#7487b8' }, { points: line.map((v, i) => [i, v]), colour: YOU }], across: 'one simulated year', up: 'Price, ₹0 to ₹200' })}
             <p>Real value <strong>₹100</strong>. The price went from <strong>₹${Math.round(low)}</strong> to <strong>₹${Math.round(high)}</strong>.</p>`;
           if (c >= 80) done('That’s a boom and a crash, made of nothing.');
         };

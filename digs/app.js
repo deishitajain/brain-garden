@@ -2,14 +2,14 @@ HOLES.push({
   id: 'app',
   idea: 'networkeffects',
   area: 'strategy',
-  short: ['Why the', 'same app?'],
+  short: 'Why the same app?',
   title: 'Why is everyone on the same app?',
   about: 'Launch one with five invites, rerun history, then sell ice cream.',
   levels: [
     {
       title: 'You have five invites',
-      setup: 'You’re launching an app in a town of 100 people. Nobody joins until three of the people right around them are on it. You get five invites. Place them, then launch.',
-      found: 'Five invites spread around town go nowhere, because everyone who joins finds nobody they know. Put them side by side and each new person tips the next, until you have the whole town. That’s why so many networks start tiny, in one college or one city. Being everything to a few people beats being a little to many.',
+      setup: 'You’re launching an app in a town of 100 people. Nobody joins until three of the people right around them have. You get five invites. Place them, then launch.',
+      found: '<b>Put them all in one place.</b> Spread five invites around town and everyone who joins finds nobody they know. Put them side by side and each new person tips the next, until you have the whole town. That’s why so many apps start tiny, in one college or one city.',
       ask: 'You have a few invites to a new app. Where should they go?',
       keep: 'All in one place. People join when several of those around them are on it, so a small tight group can spread and a scattered one dies.',
       play(box, done) {
@@ -55,8 +55,8 @@ HOLES.push({
     },
     {
       title: 'Run history again',
-      setup: 'Two apps launch on the same day, and they’re equally good. A thousand people choose one each. Here are six different worlds where that happened. Change how much people follow each other, then run it again.',
-      found: 'When people choose for themselves, every world splits down the middle. When they follow the crowd, one app wins big, and it isn’t the same one each time. Researchers did this for real with 14,341 people and unknown songs. The worst songs rarely did well and the best rarely flopped, but everything between depended on luck. The winner always looks obvious afterwards.',
+      setup: 'Two apps launch on the same day, and they’re equally good. A thousand people each pick one. Here are six worlds where that happened. Change how much people follow each other, then run it again.',
+      found: '<b>Same apps, different winner each time.</b> When people choose for themselves, every world splits in half. When they follow the crowd, one app wins big, and it’s not always the same one. Researchers tried this with 14,341 people and unknown songs. The worst rarely did well and the best rarely flopped. Everything in between was luck.',
       ask: 'What happens to success when people can see what others chose?',
       keep: 'It gets more unequal and less predictable. An early lucky lead grows, so in another run a different one would have won.',
       sources: ['https://collaborate.princeton.edu/en/publications/experimental-study-of-inequality-and-unpredictability-in-an-artif/'],
@@ -81,8 +81,8 @@ HOLES.push({
     },
     {
       title: 'Two ice-cream stalls',
-      setup: 'People are spread evenly along a beach, and each one walks to the nearer stall. You’re orange. Put your stall where you like. Then I’ll move mine, and you can move again. Try to get more than half.',
-      found: 'Whatever you do, I stand right beside you on the bigger side, and we both slide to the middle. Nobody gains, and the people at the ends have further to walk. Harold Hotelling described this in 1929. It’s why petrol pumps and coffee shops sit next to each other, why rival phones look alike, and why politicians can sound the same just before an election.',
+      setup: 'People are spread evenly along a beach, and each one walks to the nearer stall. You’re orange, I’m blue. Place your stall. I’ll move mine, then you can move again. Try to get more than half.',
+      found: '<b>We both end up in the middle.</b> Wherever you go, I stand right next to you on the bigger side. Nobody gains, and people at the ends walk further. Harold Hotelling described this in 1929. It’s why coffee shops sit side by side, why phones look alike, and why politicians sound the same before an election.',
       ask: 'Why do competitors end up next to each other?',
       keep: 'Whoever is nearer the middle gets more people, so both creep there. It helps neither of them, and customers get less choice.',
       sources: ['https://engines.egr.uh.edu/episode/2692'],
@@ -91,7 +91,7 @@ HOLES.push({
         const draw = words => {
           const share = beachShare(me, them), edge = me === them ? me : (me + them) / 2;
           const px = v => 10 + v * 3.8, mineLeft = me <= them, near = Math.abs(me - them) < 7;
-          const cart = (v, colour) => `<path d="M${px(v) - 11} 62 h22 v20 h-22z M${px(v) - 14} 62 l14 -16 14 16z" fill="${colour}" stroke="#2c1f15" stroke-width="1.5"/>`;
+          const cart = (v, colour) => `<path d="M${px(v) - 11} 62 h22 v20 h-22z M${px(v) - 14} 62 l14 -16 14 16z" fill="${colour}" stroke="#0d1435" stroke-width="1.5"/>`;
           box.querySelector('.result').innerHTML = `<svg class="plot" viewBox="0 0 400 112" role="img" aria-label="Your stall is at ${me}, mine is at ${them}. You get ${Math.round(share)} percent.">
             <rect x="10" y="84" width="${edge * 3.8}" height="14" fill="${mineLeft ? YOU : THEM}"/><rect x="${px(edge)}" y="84" width="${380 - edge * 3.8}" height="14" fill="${mineLeft ? THEM : YOU}"/>${cart(near ? me + (mineLeft ? 7 : -7) : them, THEM)}${cart(me, YOU)}</svg>
             <p><strong>You get ${Math.round(share)}%.</strong> ${words}</p>`;
