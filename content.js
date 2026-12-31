@@ -1,5 +1,5 @@
 // Everything Brain Garden says lives in this file.
-// ideas: single cards. paths: questions that lead into each other. games: links on the Play page.
+// ideas: single cards. paths: questions that lead into each other. games: links on the Play page. The digs are in holes.js.
 // "area" decides the colour of the plant: finance, strategy, maths or systems.
 // Never change an id. People's saved gardens refer to it.
 
@@ -146,6 +146,17 @@ const IDEAS = [
     example: "A delivery service gets busy, so deliveries arrive late. Customers call for updates, taking staff time away from processing orders and causing further delays. A callback system might interrupt that loop; other feedback can stabilise a system instead.",
     next: "queues",
     door: "Why do waiting times grow so quickly near full capacity?"
+  },
+  {
+    id: "keyexchange",
+    area: "maths",
+    title: "Agreeing a secret in public",
+    hook: "How can two strangers share a secret when everyone can hear them?",
+    body: "Each person keeps a private number and announces a result worked out from it. The sum is quick to do and very slow to undo. By combining their own private number with the other person's result, both arrive at the same secret, which was never said aloud. Many secure connections on the web begin this way.",
+    takeaway: "A secret can rest on a sum that is easy to do and hard to undo.",
+    example: "Mixing two paints takes a second, and separating them again is close to impossible. If you each add a private colour to the same public one, swap pots, then add your private colour again, you both end up with the same shade. Someone who saw only the swapped pots cannot easily make it.",
+    next: "cyberrisk",
+    door: "If the maths is that strong, how do people still get in?"
   }
 ];
 
@@ -410,105 +421,105 @@ const GAMES = [
   {
     id: "krillion",
     name: "Krillion",
-    type: "Lateral thinking",
+    group: "Words",
     about: "Associations, categories and unexpected valid answers.",
     url: "https://krillion.io/"
   },
   {
     id: "grid",
     name: "Immaculate Grid",
-    type: "Recall",
+    group: "Places and films",
     about: "Connect sports knowledge across two dimensions.",
     url: "https://www.immaculategrids.com/"
   },
   {
     id: "connections",
     name: "Connections",
-    type: "Pattern",
+    group: "Words",
     about: "Find the hidden relationship between four groups of words.",
     url: "https://www.nytimes.com/games/connections"
   },
   {
     id: "fermi",
     name: "Fermi",
-    type: "Estimation",
+    group: "Numbers",
     about: "Estimate things you cannot directly calculate.",
     url: "https://fermi.gg/"
   },
   {
     id: "nerdle",
     name: "Nerdle",
-    type: "Math",
+    group: "Numbers",
     about: "Solve equations through constraint and deduction.",
     url: "https://nerdlegame.com/"
   },
   {
     id: "nonogram",
     name: "Nonograms",
-    type: "Logic",
+    group: "Logic",
     about: "Reveal an image using numerical constraints.",
     url: "https://www.nonogramonline.org/"
   },
   {
     id: "semantle",
     name: "Semantle",
-    type: "Language",
+    group: "Words",
     about: "Find a hidden word by semantic proximity.",
     url: "https://semantle.com/"
   },
   {
     id: "globle",
     name: "Globle",
-    type: "Geography",
+    group: "Places and films",
     about: "Use distance and spatial intuition to find a country.",
     url: "https://globle-game.com/game"
   },
   {
     id: "worldle",
     name: "Worldle",
-    type: "Geography",
+    group: "Places and films",
     about: "Recognize countries from their silhouettes.",
     url: "https://worldle.com/"
   },
   {
     id: "framed",
     name: "Framed",
-    type: "Cinema",
+    group: "Places and films",
     about: "Identify a movie from stills.",
     url: "https://framed.wtf/"
   },
   {
     id: "minesweeper",
     name: "Minesweeper",
-    type: "Logic",
+    group: "Logic",
     about: "Probability, constraints and local deduction.",
     url: "https://minesweeper.online/"
   },
   {
     id: "2048",
     name: "2048",
-    type: "Strategy",
+    group: "Numbers",
     about: "Planning, spatial reasoning and compounding.",
     url: "https://2048.org/"
   },
   {
     id: "chess",
     name: "Chess puzzles",
-    type: "Strategy",
+    group: "Logic",
     about: "Calculate tactics and recognize patterns.",
     url: "https://lichess.org/training"
   },
   {
     id: "sudoku",
     name: "Sudoku",
-    type: "Logic",
+    group: "Logic",
     about: "Constraint satisfaction and clean deduction.",
     url: "https://sudoku.com/"
   },
   {
     id: "flow",
     name: "Flow Free",
-    type: "Spatial",
+    group: "Logic",
     about: "Route every colour without crossing paths.",
     url: "https://www.flowfree.com/"
   }

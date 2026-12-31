@@ -36,10 +36,13 @@ function steady(id) {
   return h / 9973;
 }
 
-// plants: [{ id, title, area, explored, level, due }] in the order they stand.
+// plants: [{ id, title, area, explored, level, due, dig }] in the order they stand.
+// dig: { depth, levels, href } for a plant that has a dig under it. Its root goes
+// down one step for each level reached, and a faint line shows how far is left.
 // roots and threads: [[id, id], ...]
 function drawGarden(plants, roots, threads) {
   const width = plants.length * SLOT + 30;
+  const bottom = SOIL + 90 + (plants.some(p => p.dig) ? 50 : 0);
   const at = {};
   plants.forEach((p, i) => {
     const x = 38 + i * SLOT;
@@ -51,7 +54,7 @@ function drawGarden(plants, roots, threads) {
   const labels = Object.keys(AREAS).map(key => {
     const xs = plants.filter(p => p.area === key).map(p => at[p.id].x);
     if (!xs.length) return '';
-    return `<text x="${Math.min(...xs) - 8}" y="322" fill="#cfe0c3">${AREAS[key].name}</text>`;
+    return `<text x="${Math.min(...xs) - 8}" y="${bottom - 16}" fill="#cfe0c3">${AREAS[key].name}</text>`;
   }).join('');
 
   const rootLines = roots.filter(([a, b]) => at[a] && at[b]).map(([a, b]) => {
@@ -64,6 +67,22 @@ function drawGarden(plants, roots, threads) {
     const p = at[a], q = at[b];
     const top = Math.max(8, Math.min(p.headY, q.headY) - 46);
     return `<path d="M${p.headX} ${p.headY} Q${(p.headX + q.headX) / 2} ${top} ${q.headX} ${q.headY}" fill="none" stroke="#17351f" stroke-width="1.4" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  }).join('');
+
+  const deepRoots = plants.filter(p => p.dig).map(p => {
+    const { x } = at[p.id];
+    const { depth, levels, href } = p.dig;
+    const step = 88 / levels;
+    // Wander a little on the way down, always the same way for the same plant.
+    const point = n => [x + (n ? (steady(p.id + n) - 0.5) * 9 : 0), SOIL + 12 + n * step];
+    const line = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => point(from + i).map(v => v.toFixed(1)).join(' ')).join(' L');
+    let out = depth < levels ? `<path d="M${line(depth, levels)}" fill="none" stroke="#7d6048" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>` : '';
+    for (let n = 0; n < depth; n++) {
+      const side = n % 2 ? 1 : -1, [bx, by] = point(n + 1);
+      out += `<path d="M${line(n, n + 1)}" fill="none" stroke="#d9bd8e" stroke-width="${(4.2 - n * 0.55).toFixed(2)}" stroke-linecap="round"/>
+        <path d="M${bx} ${by} q${side * 5} 2 ${side * (13 - n)} 8" fill="none" stroke="#d9bd8e" stroke-width="1.3" stroke-linecap="round"/>`;
+    }
+    return `<a href="${href}" aria-label="Dig under ${esc(p.title)}, ${depth} of ${levels} levels"><title>Dig here: ${depth} of ${levels} levels</title><rect x="${x - 20}" y="${SOIL + 22}" width="40" height="86" fill="transparent"/>${out}</a>`;
   }).join('');
 
   const drawn = plants.map(p => {
@@ -83,8 +102,8 @@ function drawGarden(plants, roots, threads) {
   // Only leave as much sky as the tallest plant needs.
   const tallest = Math.min(SOIL - 30, ...plants.filter(p => p.explored).map(p => at[p.id].headY - 60));
   const top = Math.max(0, tallest);
-  const soilLine = ((SOIL - top) / (340 - top) * 100).toFixed(2);
+  const soilLine = ((SOIL - top) / (bottom - top) * 100).toFixed(2);
 
-  return `<div class="bed" style="--soil:${soilLine}%" tabindex="0" role="group" aria-label="Your garden, scrolls sideways"><svg viewBox="0 ${top} ${width} ${340 - top}" style="min-width:${Math.round(width * 0.82)}px">
-    <rect x="0" y="${SOIL}" width="${width}" height="90" fill="#3b2a1c"/>${labels}${rootLines}${threadLines}${drawn}</svg></div>`;
+  return `<div class="bed" style="--soil:${soilLine}%" tabindex="0" role="group" aria-label="Your garden, scrolls sideways"><svg viewBox="0 ${top} ${width} ${bottom - top}" style="min-width:${Math.round(width * 0.82)}px">
+    <rect x="0" y="${SOIL}" width="${width}" height="${bottom - SOIL}" fill="#3b2a1c"/>${labels}${rootLines}${deepRoots}${threadLines}${drawn}</svg></div>`;
 }
