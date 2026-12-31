@@ -396,7 +396,7 @@ function digPage(id, number) {
 }
 
 function digList() {
-  return `<div class="wrap wide"><h1>Dig</h1><p>One question at a time, all the way down. Every level is one screen with something to try.</p>
+  return `<div class="wrap wide"><h1>Dig</h1><p>One question, followed all the way down.</p>
     <ul class="holes">${HOLES.map(h => {
       const depth = depthOf(h), last = h.levels.length;
       return `<li><a href="${depth === last ? `#/dig/${h.id}/1` : digLink(h)}"><span class="lawn"><strong>${esc(h.title)}</strong><span>${esc(h.about)}</span></span>

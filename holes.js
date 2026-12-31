@@ -523,7 +523,7 @@ const HOLES = [
             const list = waits(a, s, randomFrom(20));
             const long = longRunWait(a, s);
             box.querySelector('.result').innerHTML = `${figure(long ? `${long.toFixed(1)} minutes` : 'No wait', long ? 'waiting before being served, on average' : 'for anyone')}
-              <div class="waits" role="img" aria-label="How long each of 60 customers waited">${list.map(w => `<i style="height:${Math.min(100, w * 4)}%"></i>`).join('')}</div><p>Each bar is one customer’s wait, on one simulated afternoon.</p>`;
+              <div class="waits" role="img" aria-label="How long each of 60 customers waited">${list.map(w => `<i style="height:${w / Math.max(25, ...list) * 100}%"></i>`).join('')}</div><p>Each bar is one customer’s wait, on one simulated afternoon.</p>`;
           };
           draw();
           box.onchange = () => { draw(); if ([...box.querySelectorAll('input')].every(i => i.checked)) done(); };

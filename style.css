@@ -119,6 +119,7 @@ li a { font-weight: 600; }
 .under button:hover, .under .button:hover { background: #5c4532; }
 .under .main { background: #f5ecdb; color: #2c1f15; }
 .under .main:hover { background: #fff; }
+.under .say { color: #2c1f15; }
 a.button { text-decoration: none; }
 .dig { flex: 1; display: flex; flex-direction: column; }
 .shaft { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
@@ -137,11 +138,11 @@ a.button { text-decoration: none; }
 
 .tries { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 .tries button { min-width: 3rem; }
-.tries [aria-pressed=true] { background: #f5ecdb; color: #2c1f15; }
+.under .tries [aria-pressed=true] { background: #f5ecdb; color: #2c1f15; }
 .slide { font-weight: 500; }
 .slide output { font-weight: 700; }
 .slide input:not([type=checkbox], [type=file]) { display: block; width: 100%; height: 2.2rem; padding: 0; margin: 0.2rem 0 0; border: 0; background: none; accent-color: #d98a1f; }
-.ticks { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.2rem 1rem; margin-bottom: 1rem; }
+.ticks { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.2rem 0.8rem; margin-bottom: 1rem; }
 .ticks label:not(.button) { display: flex; gap: 0.6rem; align-items: center; margin: 0; padding: 0.25rem 0; }
 .ticks input { width: 1.2rem; height: 1.2rem; accent-color: #d98a1f; }
 .bars { display: grid; gap: 0.45rem; margin: 0.4rem 0 1rem; }
