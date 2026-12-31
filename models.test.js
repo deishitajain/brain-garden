@@ -55,3 +55,55 @@ test('both sides reach the same secret, and loops give the factors of 15', () =>
   assert.deepEqual(m.loopOf(7, 15).powers, [7, 4, 13, 1]);
   assert.deepEqual([2, 4, 7, 8, 11, 13, 14].map(b => m.loopOf(b, 15).works), [true, true, true, true, true, true, false]);
 });
+
+test('the guesser learns a rhythm but cannot beat a real coin', () => {
+  const score = presses => {
+    const g = m.makeGuesser();
+    let right = 0;
+    for (const p of presses) { right += g.guess() === p; g.learn(p); }
+    return right / presses.length;
+  };
+  assert.ok(score('HTTHTTHTTHTTHTTHTTHTTHTTHTTHTTHTTHTTHTTH') > 0.85);
+  const r = m.randomFrom(9);
+  near(score(Array.from({ length: 40000 }, () => (r() < 0.5 ? 'H' : 'T'))), 0.5, 0.02);
+});
+
+test('birthdays match after about 24 people, and the recipe alternates odd and even', () => {
+  const r = m.randomFrom(2);
+  const mean = Array.from({ length: 20000 }, () => m.birthdayRoom(r).people).reduce((a, b) => a + b) / 20000;
+  near(mean, 24.6, 0.3);
+  const next = m.makeRecipe(2024);
+  let last = next();
+  for (let i = 0; i < 100; i++) { const now = next(); assert.notEqual(now % 2, last % 2); last = now; }
+});
+
+test('one calm person decides whether the crowd runs', () => {
+  const limits = Array.from({ length: 50 }, (_, i) => i);
+  assert.equal(m.rush(limits).flat().length, 50);
+  assert.equal(m.rush(limits, 1).flat().length, 1);
+  assert.equal(m.rush(limits, 30).flat().length, 30);
+});
+
+test('five invites together fill the grid and five apart do nothing', () => {
+  assert.equal(m.spreadApp([44, 45, 46, 54, 55]).on.size, 100);
+  assert.equal(m.spreadApp([0, 9, 90, 99, 45]).on.size, 5);
+});
+
+test('following the crowd makes one of two equal apps win', () => {
+  const r = m.randomFrom(4);
+  const gap = f => Array.from({ length: 200 }, () => Math.abs(m.twoApps(f, r) - 0.5)).reduce((a, b) => a + b) / 200;
+  assert.ok(gap(0) < 0.03);
+  assert.ok(gap(1) > 0.4);
+});
+
+test('stalls, stopping and insurance', () => {
+  assert.equal(m.beachShare(30, 31), 30.5);
+  assert.ok(m.beachShare(m.beachReply(30), 30) > 60);
+  const best = Array.from({ length: 20 }, (_, i) => i).sort((a, b) => m.bestChance(b) - m.bestChance(a))[0];
+  assert.equal(best, 7);
+  near(m.bestChance(7), 0.384, 0.001);
+  assert.ok(m.insure(500).profit < 0);
+  assert.ok(m.insure(840).profit < 0);
+  assert.ok(m.insure(900).profit > 0);
+  assert.ok(m.insure(900).buyers < 30);
+});

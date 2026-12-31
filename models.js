@@ -195,6 +195,137 @@ function loopOf(base, n) {
   return { powers, half, factors, works: factors.length === 2 && factors.every(f => f > 1 && f < n) };
 }
 
+// ---------- Being random ----------
+
+// Guesses your next press from what you did the last few times you were in the same spot.
+function makeGuesser() {
+  const seen = {};
+  const past = [];
+  const spots = () => [4, 3, 2, 1].filter(n => past.length >= n).map(n => past.slice(-n).join(''));
+  return {
+    // The guess, or null while there is nothing to go on.
+    guess() {
+      let lean = 0;
+      for (const spot of spots()) {
+        const [heads, tails] = seen[spot] || [0, 0];
+        const total = heads + tails;
+        if (total) lean += (heads - tails) / total * Math.sqrt(total) * spot.length;
+      }
+      return lean > 0 ? 'H' : lean < 0 ? 'T' : null;
+    },
+    learn(press) {
+      for (const spot of spots()) (seen[spot] ||= [0, 0])[press === 'H' ? 0 : 1]++;
+      past.push(press);
+    },
+  };
+}
+
+function longestRun(list) {
+  let best = 0, run = 0;
+  list.forEach((v, i) => { run = v === list[i - 1] ? run + 1 : 1; best = Math.max(best, run); });
+  return best;
+}
+
+// How many people walk in before two share a birthday.
+function birthdayRoom(random) {
+  const days = [];
+  for (;;) {
+    const day = Math.floor(random() * 365);
+    if (days.includes(day)) return { days, match: day, people: days.length + 1 };
+    days.push(day);
+  }
+}
+
+// The recipe suggested in the C standard, printing every digit it has.
+function makeRecipe(seed) {
+  let x = BigInt(seed);
+  return () => Number(x = (x * 1103515245n + 12345n) % 2147483648n);
+}
+
+// ---------- Crowds ----------
+
+// Each person leaves once this many others have left. Returns who leaves in each wave.
+function rush(limits, calm = -1) {
+  const gone = new Set();
+  const waves = [];
+  for (;;) {
+    const next = limits.map((_, i) => i).filter(i => i !== calm && !gone.has(i) && limits[i] <= gone.size);
+    if (!next.length) return waves;
+    next.forEach(i => gone.add(i));
+    waves.push(next);
+  }
+}
+
+// A price whose true value never moves from 100. `copying` is the share of traders who
+// follow the last move instead of the value.
+function priceWalk(copying, random, days = 160) {
+  const line = [100, 100];
+  for (let i = 0; i < days; i++) {
+    const now = line.at(-1), last = line.at(-2);
+    const news = (random() - 0.5) * 6;
+    line.push(Math.max(5, now + (1 - copying) * 0.5 * (100 - now) + copying * 1.02 * (now - last) + news));
+  }
+  return line;
+}
+
+// People on a square grid join an app once `need` of the eight around them are on it.
+function spreadApp(start, size = 10, need = 3) {
+  const on = new Set(start);
+  const waves = [];
+  for (;;) {
+    const next = [];
+    for (let i = 0; i < size * size; i++) {
+      if (on.has(i)) continue;
+      const r = Math.floor(i / size), c = i % size;
+      let friends = 0;
+      for (let y = Math.max(0, r - 1); y <= Math.min(size - 1, r + 1); y++) {
+        for (let x = Math.max(0, c - 1); x <= Math.min(size - 1, c + 1); x++) friends += on.has(y * size + x);
+      }
+      if (friends >= need) next.push(i);
+    }
+    if (!next.length) return { on, waves };
+    next.forEach(i => on.add(i));
+    waves.push(next);
+  }
+}
+
+// Two equally good apps. Each newcomer either picks at random or goes where the crowd is.
+// Returns the share the first one ends with.
+function twoApps(following, random, people = 1000) {
+  let a = 1, b = 1;
+  for (let i = 0; i < people; i++) {
+    const crowd = a * a / (a * a + b * b);
+    if (random() < (1 - following) * 0.5 + following * crowd) a++;
+    else b++;
+  }
+  return a / (a + b);
+}
+
+// Two stalls on a beach from 0 to 100. Everyone walks to the nearer one.
+const beachShare = (you, them) => (you === them ? 50 : you < them ? (you + them) / 2 : 100 - (you + them) / 2);
+
+// The rival's best spot is right beside you, on whichever side has more beach.
+const beachReply = you => (you === 50 ? 50 : you < 50 ? you + 1 : you - 1);
+
+// ---------- Choosing and pricing ----------
+
+// Look at `skip` of `n` without choosing, then take the first that beats them all.
+// The chance that you end up with the very best.
+function bestChance(skip, n = 20) {
+  if (!skip) return 1 / n;
+  let sum = 0;
+  for (let k = skip + 1; k <= n; k++) sum += 1 / (k - 1);
+  return skip / n * sum;
+}
+
+// 100 people whose yearly bills run evenly from nothing to 1,000. Each knows their own
+// bill and buys cover if it costs at most a fifth more than that.
+function insure(price) {
+  const buyers = Array.from({ length: 100 }, (_, i) => i * 10 + 5).filter(bill => price <= bill * 1.2);
+  const claims = buyers.length ? buyers.reduce((a, b) => a + b) / buyers.length : 0;
+  return { buyers: buyers.length, claims, profit: (price - claims) * buyers.length };
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { randomFrom, points, PLAYERS, match, tournament, crowd, extort, growth, infoIn, thousandLives, timeInShop, waits, longRunWait, ownLines, oneLine, busTimes, roads, shift, clockPower, guessPower, loopOf };
+  module.exports = { randomFrom, points, PLAYERS, match, tournament, crowd, extort, growth, infoIn, thousandLives, timeInShop, waits, longRunWait, ownLines, oneLine, busTimes, roads, shift, clockPower, guessPower, loopOf, makeGuesser, longestRun, birthdayRoom, makeRecipe, rush, priceWalk, spreadApp, twoApps, beachShare, beachReply, bestChance, insure };
 }
